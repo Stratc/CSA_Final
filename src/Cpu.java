@@ -11,7 +11,7 @@ public class Cpu {
     }
 
     public void addRegs() {
-        if(regB.getData() + regC.getData() > Byte.MAX_VALUE)
+        if((regB.getData() + regC.getData()) > Byte.MAX_VALUE)
         {
             regA.setIsOverflow(true);
         }
