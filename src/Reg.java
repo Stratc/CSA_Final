@@ -4,7 +4,7 @@ public class Reg {
 
     // Constructors
     public Reg() {
-        data = 0b0000_0001;
+        data = 0b0000_0000;
     }
 
     public Reg(byte data) {
