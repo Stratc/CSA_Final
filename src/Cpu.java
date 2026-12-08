@@ -11,11 +11,32 @@ public class Cpu {
     }
 
     public void addRegs() {
-        if((regB.getData() + regC.getData()) > Byte.MAX_VALUE)
+        // Checks if positives/negatives added are too big/small when adding
+        if((regB.getData() + regC.getData()) > Byte.MAX_VALUE || (regB.getData() + regC.getData()) < Byte.MIN_VALUE)
         {
             regA.setIsOverflow(true);
         }
+
         regA.loadReg((byte)(regB.getData() + regC.getData()));
+    }
+
+    public void subRegs() {
+        // Checks if positives/negatives added are too big/small when subtracting
+        if((regB.getData() - regC.getData()) > Byte.MAX_VALUE || (regB.getData() - regC.getData()) < Byte.MIN_VALUE)
+        {
+            regA.setIsOverflow(true);
+        }
+
+        regA.loadReg((byte)(regB.getData() - regC.getData()));
+    }
+
+    public void multiRegs() {
+        // Checks if positives/negatives multiplying are too big when adding
+        if((regB.getData() * regC.getData()) > Byte.MAX_VALUE || (regB.getData() * regC.getData()) < Byte.MIN_VALUE)
+        {
+            regA.setIsOverflow(true);
+        }
+        regA.loadReg((byte)(regB.getData() * regC.getData()));
     }
 
     public Reg getRegA()
@@ -29,5 +50,11 @@ public class Cpu {
     public Reg getRegC()
     {
         return regC;
+    }
+
+    public String toString() {
+        return "RegA (byte,binary,isOverFlow): " + regA.getData() + " , " + Utils.byteToBinary((byte)getRegA().getData()) + " , " + getRegA().getIsOverflow() +
+                "\nRegB (byte,binary,isOverFlow): " + regB.getData() + " , " + Utils.byteToBinary((byte)getRegB().getData()) + " , " + getRegB().getIsOverflow() +
+                "\nRegC (byte,binary,isOverFlow): " + regC.getData() + " , " + Utils.byteToBinary((byte)getRegC().getData()) + " , " + getRegC().getIsOverflow() + "\n";
     }
 }

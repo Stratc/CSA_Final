@@ -1,21 +1,18 @@
 
 public class Main {
     private static Cpu cpu = new Cpu();
+
     public static void main(String[] args) {
+        System.out.println((byte)0b1000_0001);
 
-        System.out.println(Utils.byteToBinary((byte)cpu.getRegA().getData()));
+        cpu.loadReg((byte)0b0100_0000,cpu.getRegB());
+        cpu.loadReg((byte)0b0000_0010,cpu.getRegC());
 
-        cpu.loadReg((byte)0b1111_1110,cpu.getRegB());
-        System.out.println(Utils.byteToBinary((byte)cpu.getRegB().getData()));
-        System.out.println(cpu.getRegB().getData());
+        System.out.println(cpu);
 
-        cpu.loadReg((byte)0b0000_0001,cpu.getRegC());
-        System.out.println(Utils.byteToBinary((byte)cpu.getRegC().getData()));
-        System.out.println(cpu.getRegC().getData());
+        cpu.multiRegs();
 
-        System.out.println(cpu.getRegB().getData() + cpu.getRegC().getData());
-
-        cpu.addRegs();
-        System.out.println(Utils.byteToBinary((byte)cpu.getRegA().getData()) + " " + cpu.getRegA().getIsOverflow());
+        System.out.println(cpu);
+        System.out.println((cpu.getRegB().getData() + cpu.getRegC().getData()) > Byte.MAX_VALUE);
     }
 }
