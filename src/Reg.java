@@ -31,4 +31,8 @@ public class Reg {
         data = newData;
     }
 
+    // Clears data in the register
+    public void clearReg() {
+        data = (byte)0b0000_0000;
+    }
 }
