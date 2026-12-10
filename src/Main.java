@@ -15,7 +15,6 @@ public class Main {
         cpu.doNextInstruction();
         cpu.doNextInstruction();
         System.out.println(cpu);
-        cpu.doNextInstruction();
 
         System.out.println(cpu);
 
