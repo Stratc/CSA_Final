@@ -16,9 +16,10 @@ public class Cpu {
     // Default constructor
     public Cpu()
     {
-        Reg regA = new Reg((byte)0b0000_0000,true);
+        Reg regA = new Reg();
         Reg regB = new Reg();
         Reg regC = new Reg();
+
         registers.put("A", regA);
         registers.put("B", regB);
         registers.put("C", regC);
@@ -99,9 +100,11 @@ public class Cpu {
                 break;
             }
 
-            case "OTHER METHOD NAME":
+            case "jmp":
             {
-                // Do whatever
+                int stackIndex = Integer.parseInt(pieces[1]);
+
+                Cpu.class.getMethod(methodName, int.class).invoke(this, stackIndex);
                 break;
             }
 
@@ -126,7 +129,7 @@ public class Cpu {
 
             if(currentReg.getClearOnClock())
             {
-                currentReg.loadReg((byte)0b0000_0000);
+                currentReg.clearReg();
             }
         }
 
@@ -211,6 +214,40 @@ public class Cpu {
         }
 
         getReg(regOut).loadReg((byte)(getReg(reg1).getData() * getReg(reg2).getData()));
+    }
+
+    // Divides the two specified registers and outputs them in specified register
+    public void divRegs(String reg1, String reg2, String regOut)
+    {
+        // Checks if the program has started or still loading instructions
+        if(programCounter == -1)
+        {
+            // Ex - divRegs|B|C|A
+            stack.add("divRegs|" + reg1 + "|" + reg2 + "|" + regOut);
+            return;
+        }
+
+        // Checks if positives/negatives subtracting are too big/small
+        if((getReg(reg1).getData() / getReg(reg2).getData()) > Byte.MAX_VALUE || (getReg(reg1).getData() / getReg(reg2).getData()) < Byte.MIN_VALUE)
+        {
+            getReg(regOut).setOverFlowed(true);
+        }
+
+        getReg(regOut).loadReg((byte)(getReg(reg1).getData() / getReg(reg2).getData()));
+    }
+
+    // Jumps to specified index in the stack
+    public void jmp(int stackIndex)
+    {
+        // Checks if the program has started or still loading instructions
+        if(programCounter == -1)
+        {
+            // Ex - jmp|5
+            stack.add("jmp|" + stackIndex);
+            return;
+        }
+
+        programCounter = stackIndex;
     }
 
     // Outputs all the registers and their data in formated string
