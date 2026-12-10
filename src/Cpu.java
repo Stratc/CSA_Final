@@ -1,21 +1,22 @@
+import javax.rmi.CORBA.Util;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.HashMap;
 
 public class Cpu {
 
-    // Register class not needed else where so its private
-
-
+    // Registers
     private final Map<String, Reg> registers = new HashMap<>();
 
-    // Instructions stack
+    // Instruction stack
     private final ArrayList<String> stack = new ArrayList<>();
     private int programCounter = -1;
 
+    // Constructors
+    // Default constructor
     public Cpu()
     {
-        Reg regA = new Reg();
+        Reg regA = new Reg((byte)0b0000_0000,true);
         Reg regB = new Reg();
         Reg regC = new Reg();
         registers.put("A", regA);
@@ -23,11 +24,26 @@ public class Cpu {
         registers.put("C", regC);
     }
 
+    // Add Custom amount of registers all will be default value though
+    public Cpu(String[] registers)
+    {
+        for (String regName : registers) {
+            Reg reg = new Reg();
+            this.registers.put(regName, reg);
+        }
+    }
+
+
     // Getters
     // Returns the specified register
     public Reg getReg(String name)
     {
         return registers.get(name);
+    }
+
+    public  int getProgramCounter()
+    {
+        return programCounter;
     }
 
     // Returns the entire stack as string
@@ -41,11 +57,6 @@ public class Cpu {
         }
 
         return output;
-    }
-
-    public  int getProgramCounter()
-    {
-        return programCounter;
     }
 
     // Returns the next instruction returns empty string if no more instructions
@@ -106,15 +117,29 @@ public class Cpu {
         }
     }
 
+    // Executes the next instruction and clears registers that need to be
     public void doNextInstruction() throws Exception
     {
+        // Clears the registers that are supposed to each cock cycle
+        for (String name : registers.keySet()) {
+            Reg currentReg = getReg(name);
+
+            if(currentReg.getClearOnClock())
+            {
+                currentReg.loadReg((byte)0b0000_0000);
+            }
+        }
+
         programCounter++;
         executeInstruction(getNextInstruction());
+
     }
 
     // Loads data into specified register
     public void loadReg(String regName, String data)
     {
+        data = Utils.cleanBinaryString(data);
+
         // Checks if the program has started or still loading instructions
         if(programCounter == -1)
         {
@@ -188,8 +213,7 @@ public class Cpu {
         getReg(regOut).loadReg((byte)(getReg(reg1).getData() * getReg(reg2).getData()));
     }
 
-
-
+    // Outputs all the registers and their data in formated string
     public String toString()
     {
         String output = "";
@@ -199,7 +223,6 @@ public class Cpu {
                     + getReg(name).getData() + " , "
                     + Utils.byteToBinary((byte)getReg(name).getData()) + " , "
                     + getReg(name).getOverFlowed() + "\n";
-
         }
 
         return output;

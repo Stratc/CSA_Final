@@ -6,7 +6,7 @@ public class Utils {
         return String.format("%8s", Integer.toBinaryString(data & 0xFF)).replace(' ', '0');
     }
 
-    // Checks if a string of bits is valid binary returns boolean
+    // Checks if a string of bits is valid binary returns if so
     public static boolean isValidBinaryByte(String binary) {
 
         // Checks if its valid already or not
@@ -39,7 +39,9 @@ public class Utils {
 
         // Prevents any invalid binary from trying to be parsed
         if (!isValidBinaryByte(binary))
+        {
             throw new IllegalArgumentException("Invalid binary byte: " + binary);
+        }
 
         int value = 0;
 
@@ -55,5 +57,16 @@ public class Utils {
         }
 
         return (byte) value;
+    }
+
+    // Removes the underscore from binary string
+    public static String cleanBinaryString(String binary)
+    {
+        if(binary.contains("_") && isValidBinaryByte(binary))
+        {
+            return binary.substring(0,binary.indexOf("_")) + binary.substring(binary.indexOf("_") + 1);
+        }
+
+        return binary;
     }
 }

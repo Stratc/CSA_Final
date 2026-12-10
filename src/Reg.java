@@ -1,16 +1,19 @@
 public class Reg {
     private byte data;
     private boolean overFlowed;
+    private boolean clearOnClock;
 
     // Constructors
     public Reg()
     {
         data = 0b0000_0000;
+        clearOnClock = false;
     }
 
-    public Reg(byte data)
+    public Reg(byte data, boolean clearOnClock)
     {
         this.data = data;
+        this.clearOnClock = clearOnClock;
     }
 
     // Getters
@@ -22,6 +25,11 @@ public class Reg {
     public boolean getOverFlowed()
     {
         return overFlowed;
+    }
+
+    public boolean getClearOnClock()
+    {
+        return clearOnClock;
     }
 
     // Setters
