@@ -1,7 +1,6 @@
 import javax.rmi.CORBA.Util;
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.HashMap;
+import java.sql.Array;
+import java.util.*;
 
 public class Cpu {
 
@@ -12,17 +11,21 @@ public class Cpu {
     private final ArrayList<String> stack = new ArrayList<>();
     private int programCounter = -1;
 
+    // c
+    private final Ram[] ram = new Ram[4];
+
     // Constructors
     // Default constructor
     public Cpu()
     {
-        Reg regA = new Reg();
-        Reg regB = new Reg();
-        Reg regC = new Reg();
+        registers.put("A", new Reg());
+        registers.put("B", new Reg());
+        registers.put("C", new Reg());
 
-        registers.put("A", regA);
-        registers.put("B", regB);
-        registers.put("C", regC);
+        ram[0] = new Ram();
+        ram[1] = new Ram();
+        ram[2] = new Ram();
+        ram[3] = new Ram();
     }
 
     // Add Custom amount of registers all will be default value though
@@ -73,6 +76,11 @@ public class Cpu {
         }
     }
 
+    public Ram[] getRam()
+    {
+        return ram;
+    }
+
     // Methods
     // Splits instruction into the name and parameters and does it
     private void executeInstruction(String instruction) throws Exception
@@ -91,7 +99,7 @@ public class Cpu {
                 break;
             }
 
-            case "loadReg":
+            case "ldr":
             {
                 String regToLoad = pieces[1];
                 String data = pieces[2];
@@ -99,6 +107,18 @@ public class Cpu {
                 Cpu.class.getMethod(methodName, String.class, String.class).invoke(this, regToLoad, data);
                 break;
             }
+
+            case "ldtr":
+            case "ldfr":
+            {
+                int ramIndex = Integer.parseInt(pieces[1]);
+                int address = Integer.parseInt(pieces[2]);
+                String data = pieces[3];
+
+                Cpu.class.getMethod(methodName, int.class, int.class, String.class).invoke(this, ramIndex, address, data);
+                break;
+            }
+
 
             case "jmp":
             {
@@ -139,15 +159,15 @@ public class Cpu {
     }
 
     // Loads data into specified register
-    public void loadReg(String regName, String data)
+    public void ldr(String regName, String data)
     {
         data = Utils.cleanBinaryString(data);
 
         // Checks if the program has started or still loading instructions
         if(programCounter == -1)
         {
-            // Ex - loadReg|A|32
-            stack.add("loadReg|" + regName + "|" + data);
+            // Ex - ldr|A|32
+            stack.add("ldr|" + regName + "|" + data);
             return;
         }
 
@@ -157,13 +177,13 @@ public class Cpu {
     }
 
     // Adds the two specified registers and outputs them in specified register
-    public void addRegs(String reg1, String reg2, String regOut)
+    public void add(String reg1, String reg2, String regOut)
     {
         // Checks if the program has started or still loading instructions
         if(programCounter == -1)
         {
-            // Ex - addRegs|B|C|A
-            stack.add("addRegs|" + reg1 + "|" + reg2 + "|" + regOut);
+            // Ex - add|B|C|A
+            stack.add("add|" + reg1 + "|" + reg2 + "|" + regOut);
             return;
         }
 
@@ -177,13 +197,13 @@ public class Cpu {
     }
 
     // Subtracts the two specified registers and outputs them in specified register
-    public void subRegs(String reg1, String reg2, String regOut)
+    public void sub(String reg1, String reg2, String regOut)
     {
         // Checks if the program has started or still loading instructions
         if(programCounter == -1)
         {
-            // Ex - subRegsRegs|B|C|A
-            stack.add("subRegs|" + reg1 + "|" + reg2 + "|" + regOut);
+            // Ex - sub|B|C|A
+            stack.add("sub|" + reg1 + "|" + reg2 + "|" + regOut);
             return;
         }
 
@@ -197,13 +217,13 @@ public class Cpu {
     }
 
     // Multiplies the two specified registers and outputs them in specified register
-    public void multiRegs(String reg1, String reg2, String regOut)
+    public void mlt(String reg1, String reg2, String regOut)
     {
         // Checks if the program has started or still loading instructions
         if(programCounter == -1)
         {
-            // Ex - multiRegs|B|C|A
-            stack.add("multiRegs|" + reg1 + "|" + reg2 + "|" + regOut);
+            // Ex - mlt|B|C|A
+            stack.add("mlt|" + reg1 + "|" + reg2 + "|" + regOut);
             return;
         }
 
@@ -217,13 +237,13 @@ public class Cpu {
     }
 
     // Divides the two specified registers and outputs them in specified register
-    public void divRegs(String reg1, String reg2, String regOut)
+    public void div(String reg1, String reg2, String regOut)
     {
         // Checks if the program has started or still loading instructions
         if(programCounter == -1)
         {
-            // Ex - divRegs|B|C|A
-            stack.add("divRegs|" + reg1 + "|" + reg2 + "|" + regOut);
+            // Ex - div|B|C|A
+            stack.add("div|" + reg1 + "|" + reg2 + "|" + regOut);
             return;
         }
 
@@ -247,7 +267,35 @@ public class Cpu {
             return;
         }
 
-        programCounter = stackIndex;
+        programCounter = stackIndex - 1;
+    }
+
+    // Loads specified data from register into specified address in specified ram
+    public void ldtr(int ramIndex,int address,String reg)
+    {
+        // Checks if the program has started or still loading instructions
+        if(programCounter == -1)
+        {
+            // Ex - ldtr|0|0|01000000
+            stack.add("ldtr|" + ramIndex + "|" + address + "|" + reg);
+            return;
+        }
+
+        ram[ramIndex].loadRam(address,Utils.byteToBinary(getReg(reg).getData()));
+    }
+
+    // Puts the data from specified ram into serifed register
+    public void ldfr(int ramIndex,int address,String register)
+    {
+        // Checks if the program has started or still loading instructions
+        if(programCounter == -1)
+        {
+            // Ex - lfr|0|0|A
+            stack.add("ldfr|" + ramIndex + "|" + address + "|" + register);
+            return;
+        }
+
+        getReg(register).loadReg(Utils.binaryStringToByte(ram[ramIndex].getData(address)));
     }
 
     // Outputs all the registers and their data in formated string
