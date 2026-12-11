@@ -1,8 +1,9 @@
 import java.util.Map;
 import java.util.HashMap;
-public class Ram {
-    private final Map<Integer, String > data = new HashMap<>();
 
+public class Ram {
+
+    private final Map<Integer, String > data = new HashMap<>();
 
     // Constructors
     public Ram()
@@ -35,4 +36,15 @@ public class Ram {
         data.replace(address,newData);
     }
 
+    // Methods
+    public String toString()
+    {
+        String output = "";
+
+        for (int address : data.keySet())
+        {
+            output += "Address, Data: " + address + " , " + data.get(address) + "\n";
+        }
+
+        return output;    }
 }

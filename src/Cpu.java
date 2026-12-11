@@ -1,8 +1,8 @@
-import javax.rmi.CORBA.Util;
-import java.sql.Array;
 import java.util.*;
 
 public class Cpu {
+
+    private boolean canRun = true;
 
     // Registers
     private final Map<String, Reg> registers = new HashMap<>();
@@ -11,7 +11,7 @@ public class Cpu {
     private final ArrayList<String> stack = new ArrayList<>();
     private int programCounter = -1;
 
-    // c
+    // Ram
     private final Ram[] ram = new Ram[4];
 
     // Constructors
@@ -31,7 +31,8 @@ public class Cpu {
     // Add Custom amount of registers all will be default value though
     public Cpu(String[] registers)
     {
-        for (String regName : registers) {
+        for (String regName : registers)
+        {
             Reg reg = new Reg();
             this.registers.put(regName, reg);
         }
@@ -56,7 +57,8 @@ public class Cpu {
         String output = "";
 
         // Gets each instruction
-        for (int i = 0; i < stack.size(); i++) {
+        for (int i = 0; i < stack.size(); i++)
+        {
             output += "Index in stack: " + i + ", Instruction: " + stack.get(i) + "\n";
         }
 
@@ -76,6 +78,7 @@ public class Cpu {
         }
     }
 
+    // Returns all the ram
     public Ram[] getRam()
     {
         return ram;
@@ -91,7 +94,8 @@ public class Cpu {
         String methodName = pieces[0];
 
         // Compares the name of the function and does its logic
-        switch (methodName) {
+        switch (methodName)
+        {
 
             case "":
             {
@@ -110,6 +114,7 @@ public class Cpu {
 
             case "ldtr":
             case "ldfr":
+            case "skp":
             {
                 int ramIndex = Integer.parseInt(pieces[1]);
                 int address = Integer.parseInt(pieces[2]);
@@ -119,12 +124,17 @@ public class Cpu {
                 break;
             }
 
-
             case "jmp":
             {
                 int stackIndex = Integer.parseInt(pieces[1]);
 
                 Cpu.class.getMethod(methodName, int.class).invoke(this, stackIndex);
+                break;
+            }
+
+            case "ext":
+            {
+                Cpu.class.getMethod(methodName).invoke(this);
                 break;
             }
 
@@ -143,19 +153,24 @@ public class Cpu {
     // Executes the next instruction and clears registers that need to be
     public void doNextInstruction() throws Exception
     {
-        // Clears the registers that are supposed to each cock cycle
-        for (String name : registers.keySet()) {
-            Reg currentReg = getReg(name);
+        // Checks if program can run if so make sure the program counter is in range
+        canRun = canRun && programCounter < stack.size() - 1;
 
-            if(currentReg.getClearOnClock())
-            {
-                currentReg.clearReg();
+        // Only runs if ext hasn't been called yet or no more instructions left
+        if(canRun)
+        {
+            // Clears the registers that are supposed to each clock cycle
+            for (String name : registers.keySet()) {
+                Reg currentReg = getReg(name);
+
+                if (currentReg.getClearOnClock()) {
+                    currentReg.clearReg();
+                }
             }
+
+            programCounter++;
+            executeInstruction(getNextInstruction());
         }
-
-        programCounter++;
-        executeInstruction(getNextInstruction());
-
     }
 
     // Loads data into specified register
@@ -271,12 +286,12 @@ public class Cpu {
     }
 
     // Loads specified data from register into specified address in specified ram
-    public void ldtr(int ramIndex,int address,String reg)
+    public void ldtr(int ramIndex, int address, String reg)
     {
         // Checks if the program has started or still loading instructions
         if(programCounter == -1)
         {
-            // Ex - ldtr|0|0|01000000
+            // Ex - ldtr|0|0|A
             stack.add("ldtr|" + ramIndex + "|" + address + "|" + reg);
             return;
         }
@@ -285,12 +300,12 @@ public class Cpu {
     }
 
     // Puts the data from specified ram into serifed register
-    public void ldfr(int ramIndex,int address,String register)
+    public void ldfr(int ramIndex, int address, String register)
     {
         // Checks if the program has started or still loading instructions
         if(programCounter == -1)
         {
-            // Ex - lfr|0|0|A
+            // Ex - ldfr|0|0|B
             stack.add("ldfr|" + ramIndex + "|" + address + "|" + register);
             return;
         }
@@ -298,12 +313,45 @@ public class Cpu {
         getReg(register).loadReg(Utils.binaryStringToByte(ram[ramIndex].getData(address)));
     }
 
+    // Skips the next instruction in the stack if the value is the same as the one in the specified ram address
+    public void skp(int ramIndex1, int address1, String value)
+    {
+        value = Utils.cleanBinaryString(value);
+        // Checks if the program has started or still loading instructions
+        if(programCounter == -1)
+        {
+            // Ex - skp|0|0|1|0
+            stack.add("skp|" + ramIndex1 + "|" + address1 + "|" + value);
+            return;
+        }
+
+        if(ram[ramIndex1].getData(address1).equals(value))
+        {
+            programCounter++;
+        }
+    }
+
+    // Stops program from running completely
+    public void ext()
+    {
+        // Checks if the program has started or still loading instructions
+        if(programCounter == -1)
+        {
+            // Ex - ext
+            stack.add("ext");
+            return;
+        }
+
+        canRun = false;
+    }
+
     // Outputs all the registers and their data in formated string
     public String toString()
     {
         String output = "";
 
-        for (String name : registers.keySet()) {
+        for (String name : registers.keySet())
+        {
             output += "Reg" + name + " (byte,binary,under/overFlowed): "
                     + getReg(name).getData() + " , "
                     + Utils.byteToBinary((byte)getReg(name).getData()) + " , "
