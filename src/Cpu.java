@@ -7,8 +7,8 @@ public class Cpu {
     // Registers
     private final Map<String, Reg> registers = new HashMap<>();
 
-    // Instruction stack
-    private final ArrayList<String> stack = new ArrayList<>();
+    // Instruction programMemory
+    private final ArrayList<String> programMemory = new ArrayList<>();
     private int programCounter = -1;
 
     // Ram
@@ -51,15 +51,15 @@ public class Cpu {
         return programCounter;
     }
 
-    // Returns the entire stack as string
-    public String getStack()
+    // Returns the entire programMemory as string
+    public String getProgramMemory()
     {
         String output = "";
 
         // Gets each instruction
-        for (int i = 0; i < stack.size(); i++)
+        for (int i = 0; i < programMemory.size(); i++)
         {
-            output += "Index in stack: " + i + ", Instruction: " + stack.get(i) + "\n";
+            output += "Program Memory (index,instruction): " + i + ", Instruction: " + programMemory.get(i) + "\n";
         }
 
         return output;
@@ -68,9 +68,9 @@ public class Cpu {
     // Returns the next instruction returns empty string if no more instructions
     public String getNextInstruction()
     {
-        if(programCounter > -1 && programCounter < stack.toArray().length)
+        if(programCounter > -1 && programCounter < programMemory.toArray().length)
         {
-            return stack.get(programCounter);
+            return programMemory.get(programCounter);
         }
         else
         {
@@ -82,6 +82,12 @@ public class Cpu {
     public Ram[] getRam()
     {
         return ram;
+    }
+
+    // Returns if the program can run or not
+    public boolean canRun()
+    {
+        return canRun;
     }
 
     // Methods
@@ -115,6 +121,7 @@ public class Cpu {
             case "ldtr":
             case "ldfr":
             case "skp":
+            case "nskp":
             {
                 int ramIndex = Integer.parseInt(pieces[1]);
                 int address = Integer.parseInt(pieces[2]);
@@ -126,9 +133,9 @@ public class Cpu {
 
             case "jmp":
             {
-                int stackIndex = Integer.parseInt(pieces[1]);
+                int programMemoryIndex = Integer.parseInt(pieces[1]);
 
-                Cpu.class.getMethod(methodName, int.class).invoke(this, stackIndex);
+                Cpu.class.getMethod(methodName, int.class).invoke(this, programMemoryIndex);
                 break;
             }
 
@@ -154,7 +161,7 @@ public class Cpu {
     public void doNextInstruction() throws Exception
     {
         // Checks if program can run if so make sure the program counter is in range
-        canRun = canRun && programCounter < stack.size() - 1;
+        canRun = canRun && programCounter < programMemory.size() - 1;
 
         // Only runs if ext hasn't been called yet or no more instructions left
         if(canRun)
@@ -182,7 +189,7 @@ public class Cpu {
         if(programCounter == -1)
         {
             // Ex - ldr|A|32
-            stack.add("ldr|" + regName + "|" + data);
+            programMemory.add("ldr|" + regName + "|" + data);
             return;
         }
 
@@ -198,7 +205,7 @@ public class Cpu {
         if(programCounter == -1)
         {
             // Ex - add|B|C|A
-            stack.add("add|" + reg1 + "|" + reg2 + "|" + regOut);
+            programMemory.add("add|" + reg1 + "|" + reg2 + "|" + regOut);
             return;
         }
 
@@ -218,7 +225,7 @@ public class Cpu {
         if(programCounter == -1)
         {
             // Ex - sub|B|C|A
-            stack.add("sub|" + reg1 + "|" + reg2 + "|" + regOut);
+            programMemory.add("sub|" + reg1 + "|" + reg2 + "|" + regOut);
             return;
         }
 
@@ -238,7 +245,7 @@ public class Cpu {
         if(programCounter == -1)
         {
             // Ex - mlt|B|C|A
-            stack.add("mlt|" + reg1 + "|" + reg2 + "|" + regOut);
+            programMemory.add("mlt|" + reg1 + "|" + reg2 + "|" + regOut);
             return;
         }
 
@@ -258,7 +265,7 @@ public class Cpu {
         if(programCounter == -1)
         {
             // Ex - div|B|C|A
-            stack.add("div|" + reg1 + "|" + reg2 + "|" + regOut);
+            programMemory.add("div|" + reg1 + "|" + reg2 + "|" + regOut);
             return;
         }
 
@@ -271,18 +278,18 @@ public class Cpu {
         getReg(regOut).loadReg((byte)(getReg(reg1).getData() / getReg(reg2).getData()));
     }
 
-    // Jumps to specified index in the stack
-    public void jmp(int stackIndex)
+    // Jumps to specified index in the programMemory
+    public void jmp(int programMemoryIndex)
     {
         // Checks if the program has started or still loading instructions
         if(programCounter == -1)
         {
             // Ex - jmp|5
-            stack.add("jmp|" + stackIndex);
+            programMemory.add("jmp|" + programMemoryIndex);
             return;
         }
 
-        programCounter = stackIndex - 1;
+        programCounter = programMemoryIndex - 1;
     }
 
     // Loads specified data from register into specified address in specified ram
@@ -292,7 +299,7 @@ public class Cpu {
         if(programCounter == -1)
         {
             // Ex - ldtr|0|0|A
-            stack.add("ldtr|" + ramIndex + "|" + address + "|" + reg);
+            programMemory.add("ldtr|" + ramIndex + "|" + address + "|" + reg);
             return;
         }
 
@@ -306,14 +313,14 @@ public class Cpu {
         if(programCounter == -1)
         {
             // Ex - ldfr|0|0|B
-            stack.add("ldfr|" + ramIndex + "|" + address + "|" + register);
+            programMemory.add("ldfr|" + ramIndex + "|" + address + "|" + register);
             return;
         }
 
         getReg(register).loadReg(Utils.binaryStringToByte(ram[ramIndex].getData(address)));
     }
 
-    // Skips the next instruction in the stack if the value is the same as the one in the specified ram address
+    // Skips the next instruction in the programMemory if the value is the same as the one in the specified ram address
     public void skp(int ramIndex1, int address1, String value)
     {
         value = Utils.cleanBinaryString(value);
@@ -321,11 +328,29 @@ public class Cpu {
         if(programCounter == -1)
         {
             // Ex - skp|0|0|1|0
-            stack.add("skp|" + ramIndex1 + "|" + address1 + "|" + value);
+            programMemory.add("skp|" + ramIndex1 + "|" + address1 + "|" + value);
             return;
         }
 
         if(ram[ramIndex1].getData(address1).equals(value))
+        {
+            programCounter++;
+        }
+    }
+
+    // Skips the next instruction in the programMemory if the value is not the same as the one in the specified ram address
+    public void nskp(int ramIndex1, int address1, String value)
+    {
+        value = Utils.cleanBinaryString(value);
+        // Checks if the program has started or still loading instructions
+        if(programCounter == -1)
+        {
+            // Ex - skp|0|0|1|0
+            programMemory.add("skp|" + ramIndex1 + "|" + address1 + "|" + value);
+            return;
+        }
+
+        if(!ram[ramIndex1].getData(address1).equals(value))
         {
             programCounter++;
         }
@@ -338,7 +363,7 @@ public class Cpu {
         if(programCounter == -1)
         {
             // Ex - ext
-            stack.add("ext");
+            programMemory.add("ext");
             return;
         }
 

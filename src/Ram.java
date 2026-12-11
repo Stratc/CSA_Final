@@ -43,7 +43,7 @@ public class Ram {
 
         for (int address : data.keySet())
         {
-            output += "Address, Data: " + address + " , " + data.get(address) + "\n";
+            output += "Ram (address,data,binary): " + address + " , " + data.get(address) + " , " + Utils.binaryStringToByte(data.get((address))) + "\n";
         }
 
         return output;    }
