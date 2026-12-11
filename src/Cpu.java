@@ -12,7 +12,7 @@ public class Cpu {
     private int programCounter = -1;
 
     // Ram
-    private final Ram[] ram = new Ram[4];
+    private final Ram[] ram = {new Ram(), new Ram()};
 
     // Constructors
     // Default constructor
@@ -21,11 +21,6 @@ public class Cpu {
         registers.put("A", new Reg());
         registers.put("B", new Reg());
         registers.put("C", new Reg());
-
-        ram[0] = new Ram();
-        ram[1] = new Ram();
-        ram[2] = new Ram();
-        ram[3] = new Ram();
     }
 
     // Add Custom amount of registers all will be default value though
@@ -327,7 +322,7 @@ public class Cpu {
         // Checks if the program has started or still loading instructions
         if(programCounter == -1)
         {
-            // Ex - skp|0|0|1|0
+            // Ex - skp|0|0|A
             programMemory.add("skp|" + ramIndex1 + "|" + address1 + "|" + value);
             return;
         }
@@ -345,7 +340,7 @@ public class Cpu {
         // Checks if the program has started or still loading instructions
         if(programCounter == -1)
         {
-            // Ex - skp|0|0|1|0
+            // Ex - nskp|0|0|A
             programMemory.add("skp|" + ramIndex1 + "|" + address1 + "|" + value);
             return;
         }
@@ -368,6 +363,15 @@ public class Cpu {
         }
 
         canRun = false;
+    }
+
+    // Adds the instruction to the programMemory if it's not empty space or is a comment
+    public void AddInstruction(String instruction)
+    {
+        if(!instruction.isEmpty() && !instruction.contains("-"))
+        {
+            programMemory.add(instruction);
+        }
     }
 
     // Outputs all the registers and their data in formated string

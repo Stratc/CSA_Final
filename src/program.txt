@@ -1,0 +1,23 @@
+- 32 divided by 2 outputs to A loads into ram 0 index 0
+ldr|B|00100000
+ldr|C|00000010
+
+- Divides B by C outputs to A
+div|B|C|A
+ldtr|0|0|A
+
+- Loads what's in ram 0 index 1 to B adds 1 loads that back into same memory location
+ldr|C|00000001
+ldfr|0|1|B
+add|B|C|A
+ldtr|0|1|A
+
+- Loads output of last division into B and loads 2 into C
+ldr|C|00000010
+ldfr|0|0|B
+
+- Checks if value in ram 0 index 1 is 2 if so get out the loop and load the last quotient into A
+skp|0|1|00000010
+jmp|2
+ldfr|0|0|A
+ext

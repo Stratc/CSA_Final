@@ -8,7 +8,7 @@ public class Ram {
     // Constructors
     public Ram()
     {
-        for(int i = 0; i < 16; i++)
+        for(int i = 0; i < 4; i++)
         {
             data.put(i,"00000000");
         }
