@@ -1,23 +1,23 @@
-- 32 divided by 2 outputs to A loads into ram 0 index 0
-ldr|B|00100000
-ldr|C|00000010
-
-- Divides B by C outputs to A
-div|B|C|A
-ldtr|0|0|A
-
-- Loads what's in ram 0 index 1 to B adds 1 loads that back into same memory location
+- Loads initial values of B and C to ram
+ldr|B|00000000
 ldr|C|00000001
-ldfr|0|1|B
+
+ldtr|1|0|B
+ldtr|1|1|C
+
+- Pulls value
+ldfr|1|0|B
+ldfr|1|1|C
+
 add|B|C|A
-ldtr|0|1|A
 
-- Loads output of last division into B and loads 2 into C
-ldr|C|00000010
-ldfr|0|0|B
+- Removes 1 old value and store the new one
+ldtr|1|1|A
+ldtr|1|0|C
 
-- Checks if value in ram 0 index 1 is 2 if so get out the loop and load the last quotient into A
-skp|0|1|00000010
-jmp|2
-ldfr|0|0|A
-ext
+outr|1
+
+skp|1|1|01011001
+jmp|4
+
+- 1 2 4 8    16 32 64 128

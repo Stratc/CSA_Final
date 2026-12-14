@@ -127,6 +127,7 @@ public class Cpu {
             }
 
             case "jmp":
+            case "outr":
             {
                 int programMemoryIndex = Integer.parseInt(pieces[1]);
 
@@ -135,6 +136,7 @@ public class Cpu {
             }
 
             case "ext":
+            case "outp":
             {
                 Cpu.class.getMethod(methodName).invoke(this);
                 break;
@@ -372,6 +374,38 @@ public class Cpu {
         {
             programMemory.add(instruction);
         }
+    }
+
+    // Outputs the program memory
+    public void outp()
+    {
+        // Checks if the program has started or still loading instructions
+        if(programCounter == -1)
+        {
+            // Ex - outp
+            programMemory.add("outp");
+            return;
+        }
+        out(getProgramMemory());
+    }
+
+    // Outputs the specified ram
+    public void outr(int index)
+    {
+        // Checks if the program has started or still loading instructions
+        if(programCounter == -1)
+        {
+            // Ex - outr
+            programMemory.add("outr");
+            return;
+        }
+        out(getRam()[1].toString());
+    }
+
+    // Outputs whatever string is inputed
+    private void out(String string)
+    {
+        System.out.println(string);
     }
 
     // Outputs all the registers and their data in formated string

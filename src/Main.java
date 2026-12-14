@@ -22,9 +22,9 @@ public class Main {
             cpu.doNextInstruction();
         }
 
-        //System.out.println(cpu.getProgramMemory());
-        // System.out.println(cpu);
-        System.out.println(cpu.getRam()[0]);
+        System.out.println(cpu.getProgramMemory());
+        System.out.println(cpu);
+        System.out.println(cpu.getRam()[1]);
 
     }
 }
