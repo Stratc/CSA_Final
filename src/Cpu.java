@@ -85,6 +85,13 @@ public class Cpu {
         return canRun;
     }
 
+    // Setters
+    // Sets if the program can keep running
+    public void setCanRun(boolean state)
+    {
+        canRun = state;
+    }
+
     // Methods
     // Splits instruction into the name and parameters and does it
     private void executeInstruction(String instruction) throws Exception
@@ -206,13 +213,8 @@ public class Cpu {
             return;
         }
 
-        // Checks if positives/negatives adding are too big/small
-        if((getReg(reg1).getData() + getReg(reg2).getData()) > Byte.MAX_VALUE || (getReg(reg1).getData() + getReg(reg2).getData()) < Byte.MIN_VALUE)
-        {
-            getReg(regOut).setOverFlowed(true);
-        }
-
-        getReg(regOut).loadReg((byte)(getReg(reg1).getData() + getReg(reg2).getData()));
+        // The register checks if the result fits in a byte
+        getReg(regOut).loadResult(getReg(reg1).getData() + getReg(reg2).getData());
     }
 
     // Subtracts the two specified registers and outputs them in specified register
@@ -226,13 +228,8 @@ public class Cpu {
             return;
         }
 
-        // Checks if positives/negatives subtracting are too big/small
-        if((getReg(reg1).getData() - getReg(reg2).getData()) > Byte.MAX_VALUE || (getReg(reg1).getData() - getReg(reg2).getData()) < Byte.MIN_VALUE)
-        {
-            getReg(regOut).setOverFlowed(true);
-        }
-
-        getReg(regOut).loadReg((byte)(getReg(reg1).getData() - getReg(reg2).getData()));
+        // The register checks if the result fits in a byte
+        getReg(regOut).loadResult(getReg(reg1).getData() - getReg(reg2).getData());
     }
 
     // Multiplies the two specified registers and outputs them in specified register
@@ -246,13 +243,8 @@ public class Cpu {
             return;
         }
 
-        // Checks if positives/negatives subtracting are too big/small
-        if((getReg(reg1).getData() * getReg(reg2).getData()) > Byte.MAX_VALUE || (getReg(reg1).getData() * getReg(reg2).getData()) < Byte.MIN_VALUE)
-        {
-            getReg(regOut).setOverFlowed(true);
-        }
-
-        getReg(regOut).loadReg((byte)(getReg(reg1).getData() * getReg(reg2).getData()));
+        // The register checks if the result fits in a byte
+        getReg(regOut).loadResult(getReg(reg1).getData() * getReg(reg2).getData());
     }
 
     // Divides the two specified registers and outputs them in specified register
@@ -266,13 +258,8 @@ public class Cpu {
             return;
         }
 
-        // Checks if positives/negatives subtracting are too big/small
-        if((getReg(reg1).getData() / getReg(reg2).getData()) > Byte.MAX_VALUE || (getReg(reg1).getData() / getReg(reg2).getData()) < Byte.MIN_VALUE)
-        {
-            getReg(regOut).setOverFlowed(true);
-        }
-
-        getReg(regOut).loadReg((byte)(getReg(reg1).getData() / getReg(reg2).getData()));
+        // The register checks if the result fits in a byte
+        getReg(regOut).loadResult(getReg(reg1).getData() / getReg(reg2).getData());
     }
 
     // Jumps to specified index in the programMemory
@@ -286,6 +273,7 @@ public class Cpu {
             return;
         }
 
+        // Subtract 1 to go to instruction before that one and then on next clock cycle run the wanted one
         programCounter = programMemoryIndex - 1;
     }
 
@@ -303,7 +291,7 @@ public class Cpu {
         ram[ramIndex].loadRam(address,Utils.byteToBinary(getReg(reg).getData()));
     }
 
-    // Puts the data from specified ram into serifed register
+    // Puts the data from specified ram into specified register
     public void ldfr(int ramIndex, int address, String register)
     {
         // Checks if the program has started or still loading instructions
@@ -343,7 +331,7 @@ public class Cpu {
         if(programCounter == -1)
         {
             // Ex - nskp|0|0|A
-            programMemory.add("skp|" + ramIndex1 + "|" + address1 + "|" + value);
+            programMemory.add("nskp|" + ramIndex1 + "|" + address1 + "|" + value);
             return;
         }
 
@@ -364,7 +352,7 @@ public class Cpu {
             return;
         }
 
-        canRun = false;
+        setCanRun(false);
     }
 
     // Adds the instruction to the programMemory if it's not empty space or is a comment
@@ -395,20 +383,20 @@ public class Cpu {
         // Checks if the program has started or still loading instructions
         if(programCounter == -1)
         {
-            // Ex - outr
-            programMemory.add("outr");
+            // Ex - outr|1
+            programMemory.add("outr|" + index);
             return;
         }
-        out(getRam()[1].toString());
+        out(getRam()[index].toString(index));
     }
 
-    // Outputs whatever string is inputed
+    // Outputs whatever string is inputted
     private void out(String string)
     {
         System.out.println(string);
     }
 
-    // Outputs all the registers and their data in formated string
+    // Returns all the registers and their data in formated string
     public String toString()
     {
         String output = "";

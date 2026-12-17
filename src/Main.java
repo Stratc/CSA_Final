@@ -22,9 +22,14 @@ public class Main {
             cpu.doNextInstruction();
         }
 
+        if (cpu.getReg("A").hasSameData(cpu.getReg("B"))) {
+            System.out.println("A and B hold the same value");
+        }
+        System.out.println("Overflows: " + Reg.getOverflowCount());
+
         System.out.println(cpu.getProgramMemory());
         System.out.println(cpu);
-        System.out.println(cpu.getRam()[1]);
+
 
     }
 }

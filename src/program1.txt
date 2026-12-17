@@ -1,3 +1,4 @@
+-- Divides B by C Specified amount of times
 - 32 divided by 2 outputs to A loads into ram 0 index 0
 ldr|B|00100000
 ldr|C|00000010

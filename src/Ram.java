@@ -37,13 +37,13 @@ public class Ram {
     }
 
     // Methods
-    public String toString()
+    public String toString(int index)
     {
         String output = "";
 
         for (int address : data.keySet())
         {
-            output += "Ram (address,data,binary): " + address + " , " + data.get(address) + " , " + Utils.binaryStringToByte(data.get((address))) + "\n";
+            output += "Ram (" + index + ") (address,data,binary): " + address + " , " + data.get(address) + " , " + Utils.binaryStringToByte(data.get((address))) + "\n";
         }
 
         return output;    }
