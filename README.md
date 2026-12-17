@@ -3,7 +3,7 @@
 A simple CPU and RAM simulator in Java that runs its own "assembly" language.
 
 ## Running it
-Inital program `src/program.txt`, which calculates Fibonacci numbers up to 89.
+To run a program put a file named `program.txt` in `src` directory, the default one calculates Fibonacci numbers up to 89.
 There is also program1.txt which divides 1 number by another specificed amouny of times
 
 
